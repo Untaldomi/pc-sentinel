@@ -29,7 +29,7 @@ def badge(sev: str) -> str:
     return f'<span class="badge sev-{esc(s.lower())}">{esc(s)}</span>'
 
 
-def bool_pill(ok: bool, true_txt: str = "ACTIVO", false_txt: str = "PENDIENTE") -> str:
+def bool_pill(ok: bool, true_txt: str = "ENABLED", false_txt: str = "PENDING") -> str:
     cls = "pill-ok" if ok else "pill-warn"
     txt = true_txt if ok else false_txt
     return f'<span class="pill {cls}">{esc(txt)}</span>'
@@ -62,19 +62,19 @@ def compute_hardening_score(snapshot: dict[str, Any]) -> tuple[int, int, list[tu
     )
 
     checks: list[tuple[str, bool, str]] = [
-        ("Defender Tiempo Real", defender.get("realtime_enabled") is True, "Protección antivirus activa"),
-        ("Defender Tamper Protection", defender.get("tamper_protected") is True, "Bloquea manipulación de Defender"),
-        ("Firewall Windows (3 perfiles)", fw_all_ok, "Bloqueo entrante por defecto"),
-        ("LSA Protection (RunAsPPL)", kernel.get("lsa_run_as_ppl") == 1, "Protege credenciales en lsass.exe"),
-        ("RDP Deshabilitado", os_ctrl.get("rdp_deny_connections") == 1, "Cierra vector #1 de ransomware"),
-        ("SMBv1 Deshabilitado", os_ctrl.get("smb1_server") == 0, "Protocolo legado bloqueado"),
-        ("LLMNR Deshabilitado", os_ctrl.get("llmnr_multicast") == 0, "Mitiga spoofing en Wi-Fi local"),
-        ("UAC Activo", os_ctrl.get("uac_enable_lua") == 1, "Control de elevación activo"),
-        ("Kernel Vulnerable Driver Blocklist", kernel.get("vulnerable_driver_blocklist") == 1, "Bloquea drivers vulnerables (BYOVD)"),
-        ("Defender Network Protection", defender.get("network_protection") == 1, "Bloquea IPs/dominios C2 y phishing"),
-        ("Controlled Folder Access", defender.get("controlled_folder_access") == 1, "Escudo anti-ransomware en carpetas"),
-        ("PowerShell ScriptBlock Logging", os_ctrl.get("ps_scriptblock_logging") == 1, "Registra scripts ofuscados / IA"),
-        ("WDigest Cleartext Desactivado", kernel.get("wdigest_use_logon_cred") == 0, "Evita contraseñas en texto plano"),
+        ("Defender Real-Time Protection", defender.get("realtime_enabled") is True, "Active antivirus engine"),
+        ("Defender Tamper Protection", defender.get("tamper_protected") is True, "Prevents unauthorized Defender tampering"),
+        ("Windows Firewall (3 Profiles)", fw_all_ok, "Default inbound blocking enabled"),
+        ("LSA Protection (RunAsPPL)", kernel.get("lsa_run_as_ppl") == 1, "Protects credentials inside lsass.exe"),
+        ("RDP Disabled", os_ctrl.get("rdp_deny_connections") == 1, "Closes primary ransomware entry vector"),
+        ("SMBv1 Disabled", os_ctrl.get("smb1_server") == 0, "Legacy vulnerable protocol blocked"),
+        ("LLMNR Disabled", os_ctrl.get("llmnr_multicast") == 0, "Mitigates local Wi-Fi spoofing"),
+        ("UAC Enabled", os_ctrl.get("uac_enable_lua") == 1, "Privilege elevation control active"),
+        ("Kernel Vulnerable Driver Blocklist", kernel.get("vulnerable_driver_blocklist") == 1, "Blocks vulnerable BYOVD drivers"),
+        ("Defender Network Protection", defender.get("network_protection") == 1, "Blocks C2 and phishing IPs/domains"),
+        ("Controlled Folder Access", defender.get("controlled_folder_access") == 1, "Anti-ransomware folder shield"),
+        ("PowerShell ScriptBlock Logging", os_ctrl.get("ps_scriptblock_logging") == 1, "Logs obfuscated / fileless scripts"),
+        ("WDigest Cleartext Disabled", kernel.get("wdigest_use_logon_cred") == 0, "Prevents cleartext credentials in RAM"),
     ]
     passed = sum(1 for _, ok, _ in checks if ok)
     return passed, len(checks), checks
@@ -125,7 +125,7 @@ def generate_dashboard(report_payload: dict[str, Any] | None = None, open_browse
             f"</tr>"
         )
     if not alert_rows:
-        alert_rows.append('<tr><td colspan="3" class="empty">Sin alertas ni cambios respecto a la línea base.</td></tr>')
+        alert_rows.append('<tr><td colspan="3" class="empty">No alerts or baseline drift detected.</td></tr>')
 
     # Build controls matrix HTML
     control_rows = []
@@ -145,13 +145,13 @@ def generate_dashboard(report_payload: dict[str, Any] | None = None, open_browse
         port = int(r.get("local_port", 0))
         proc = str(r.get("process", "unknown"))
         is_local = addr in ("127.0.0.1", "::1") or addr.startswith("127.")
-        scope_tag = '<span class="pill pill-local">LOCAL</span>' if is_local else '<span class="pill pill-net">RED/LAN</span>'
+        scope_tag = '<span class="pill pill-local">LOCAL</span>' if is_local else '<span class="pill pill-net">LAN/NET</span>'
         risk = ""
         if port in RED_TEAM_C2_PORTS:
             risk = badge("CRITICAL") + f" {esc(RED_TEAM_C2_PORTS[port])}"
         elif not is_local and port in RED_TEAM_TARGET_PORTS:
             svc, _ = RED_TEAM_TARGET_PORTS[port]
-            risk = f'<span class="pill pill-warn">Objetivo Red Team ({esc(svc)})</span>'
+            risk = f'<span class="pill pill-warn">Red Team Target ({esc(svc)})</span>'
         else:
             risk = '<span class="muted">Normal</span>'
         listener_rows.append(
@@ -175,11 +175,11 @@ def generate_dashboard(report_payload: dict[str, Any] | None = None, open_browse
             f"<tr>"
             f"<td><strong>{esc(proc)}</strong></td>"
             f"<td><code>{esc(raddr)}:{rport}</code></td>"
-            f'<td class="muted small">{esc(r.get("path") or "Sistema")}</td>'
+            f'<td class="muted small">{esc(r.get("path") or "System")}</td>'
             f"</tr>"
         )
     if not est_rows:
-        est_rows.append('<tr><td colspan="3" class="empty">Sin conexiones externas activas.</td></tr>')
+        est_rows.append('<tr><td colspan="3" class="empty">No active external connections.</td></tr>')
 
     # Build scheduled tasks + autorun HTML
     task_rows = []
@@ -204,7 +204,7 @@ def generate_dashboard(report_payload: dict[str, Any] | None = None, open_browse
         task_rows.append(
             f"<tr>"
             f'<td><span class="pill pill-local">Startup</span> <strong>{esc(Path(sf).name)}</strong></td>'
-            f"<td><code>Carpeta Inicio</code></td>"
+            f"<td><code>Startup Folder</code></td>"
             f'<td class="small"><code>{esc(sf)}</code></td>'
             f"</tr>"
         )
@@ -221,7 +221,7 @@ def generate_dashboard(report_payload: dict[str, Any] | None = None, open_browse
             f"</tr>"
         )
     if not event_rows:
-        event_rows.append('<tr><td colspan="4" class="empty">Sin errores críticos de sistema en las últimas 24h.</td></tr>')
+        event_rows.append('<tr><td colspan="4" class="empty">No critical system errors in the last 24h.</td></tr>')
 
     # Build history rows
     hist_rows = []
@@ -239,7 +239,7 @@ def generate_dashboard(report_payload: dict[str, Any] | None = None, open_browse
         )
 
     html_doc = f"""<!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -351,48 +351,48 @@ def generate_dashboard(report_payload: dict[str, Any] | None = None, open_browse
   <header>
     <div>
       <h1>🛡️ PC Sentinel — Blue Team SOC Dashboard</h1>
-      <div class="sub">Último escaneo: <strong>{esc(timestamp)}</strong> ({esc(elapsed)}s) · Modo: <code>{esc(baseline_mode)}</code> · 0% consumo en segundo plano (sin servidor abierto)</div>
+      <div class="sub">Last scan: <strong>{esc(timestamp)}</strong> ({esc(elapsed)}s) · Mode: <code>{esc(baseline_mode)}</code> · 0% background footprint (no open server)</div>
     </div>
     <div>{badge(status)}</div>
   </header>
 
   <div class="grid-kpi">
     <div class="kpi">
-      <div class="label">Blindaje Blue Team</div>
+      <div class="label">Blue Team Hardening</div>
       <div class="val">{passed}/{total_checks} ({pct}%)</div>
       <div class="progress"><div></div></div>
     </div>
     <div class="kpi">
-      <div class="label">Alertas / Cambios</div>
+      <div class="label">Alerts / Changes</div>
       <div class="val">{len(all_alerts)}</div>
       <div class="sub">Drift vs Baseline: {len(diffs)}</div>
     </div>
     <div class="kpi">
-      <div class="label">Puertos / Conexiones</div>
+      <div class="label">Ports / Connections</div>
       <div class="val">{len(listeners)} / {len(established)}</div>
       <div class="sub">LISTEN / ESTABLISHED</div>
     </div>
     <div class="kpi">
-      <div class="label">Persistencia Activa</div>
+      <div class="label">Active Persistence</div>
       <div class="val">{len(tasks)} / {len(run_keys)}</div>
-      <div class="sub">Tareas / Claves Run</div>
+      <div class="sub">Tasks / Run Keys</div>
     </div>
     <div class="kpi">
-      <div class="label">Integridad hosts</div>
+      <div class="label">Hosts Integrity</div>
       <div class="val">{esc(hosts.get('active_entries', 0))}</div>
       <div class="sub">SHA256: <code>{esc(str(hosts.get('sha256', ''))[:10])}</code></div>
     </div>
     <div class="kpi">
-      <div class="label">Secretos Vigilados</div>
+      <div class="label">Watched Secrets</div>
       <div class="val">{len(secrets)}</div>
-      <div class="sub">Solo metadatos (OPSEC)</div>
+      <div class="sub">Metadata only (OPSEC)</div>
     </div>
   </div>
 
   <section class="card">
-    <h2>🚨 Alertas y Cambios vs Línea Base</h2>
+    <h2>🚨 Alerts &amp; Drift vs Baseline</h2>
     <div class="toolbar">
-      <button class="fbtn active" onclick="filterAlerts('all', this)">Todas ({len(sorted_alerts)})</button>
+      <button class="fbtn active" onclick="filterAlerts('all', this)">All ({len(sorted_alerts)})</button>
       <button class="fbtn" onclick="filterAlerts('critical', this)">CRITICAL</button>
       <button class="fbtn" onclick="filterAlerts('high', this)">HIGH</button>
       <button class="fbtn" onclick="filterAlerts('medium', this)">MEDIUM</button>
@@ -400,7 +400,7 @@ def generate_dashboard(report_payload: dict[str, Any] | None = None, open_browse
     </div>
     <div class="table-wrap">
       <table id="alerts-table">
-        <thead><tr><th>Severidad</th><th>Categoría</th><th>Detalle</th></tr></thead>
+        <thead><tr><th>Severity</th><th>Category</th><th>Details</th></tr></thead>
         <tbody>{''.join(alert_rows)}</tbody>
       </table>
     </div>
@@ -408,27 +408,27 @@ def generate_dashboard(report_payload: dict[str, Any] | None = None, open_browse
 
   <div class="grid-2">
     <section class="card">
-      <h2>🔒 Matriz de Controles Blue Team (Kernel, Defender & Red)</h2>
+      <h2>🔒 Blue Team Controls Matrix (Kernel, Defender &amp; Network)</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Control</th><th>Estado</th><th>Objetivo</th></tr></thead>
+          <thead><tr><th>Control</th><th>Status</th><th>Objective</th></tr></thead>
           <tbody>{''.join(control_rows)}</tbody>
         </table>
       </div>
     </section>
 
     <section class="card">
-      <h2>⚠️ Eventos de Kernel y Sistema (Últimas 24h)</h2>
+      <h2>⚠️ Kernel &amp; System Events (Last 24h)</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Origen</th><th>Veces</th><th>Último</th><th>Resumen</th></tr></thead>
+          <thead><tr><th>Source</th><th>Count</th><th>Latest</th><th>Summary</th></tr></thead>
           <tbody>{''.join(event_rows)}</tbody>
         </table>
       </div>
-      <h2 style="margin-top:18px;">📈 Historial de Escaneos</h2>
+      <h2 style="margin-top:18px;">📈 Scan History</h2>
       <div class="table-wrap" style="max-height:170px;">
         <table>
-          <thead><tr><th>Fecha</th><th>Estado</th><th>Modo</th><th>Alertas</th><th>Duración</th></tr></thead>
+          <thead><tr><th>Timestamp</th><th>Status</th><th>Mode</th><th>Alerts</th><th>Duration</th></tr></thead>
           <tbody>{''.join(hist_rows)}</tbody>
         </table>
       </div>
@@ -437,26 +437,26 @@ def generate_dashboard(report_payload: dict[str, Any] | None = None, open_browse
 
   <div class="grid-2">
     <section class="card">
-      <h2>🌐 Radar de Puertos en Escucha (LISTEN)</h2>
+      <h2>🌐 Listening Port Radar (LISTEN)</h2>
       <div class="toolbar">
-        <input class="search" type="text" placeholder="Filtrar puerto o proceso..." oninput="filterTable('listeners-table', this.value)">
+        <input class="search" type="text" placeholder="Filter port or process..." oninput="filterTable('listeners-table', this.value)">
       </div>
       <div class="table-wrap">
         <table id="listeners-table">
-          <thead><tr><th>Ámbito</th><th>Dirección:Puerto</th><th>Proceso</th><th>Evaluación Red Team</th></tr></thead>
+          <thead><tr><th>Scope</th><th>Address:Port</th><th>Process</th><th>Red Team Assessment</th></tr></thead>
           <tbody>{''.join(listener_rows)}</tbody>
         </table>
       </div>
     </section>
 
     <section class="card">
-      <h2>📡 Conexiones Externas Activas (ESTABLISHED)</h2>
+      <h2>📡 Active External Connections (ESTABLISHED)</h2>
       <div class="toolbar">
-        <input class="search" type="text" placeholder="Filtrar proceso o IP..." oninput="filterTable('est-table', this.value)">
+        <input class="search" type="text" placeholder="Filter process or IP..." oninput="filterTable('est-table', this.value)">
       </div>
       <div class="table-wrap">
         <table id="est-table">
-          <thead><tr><th>Proceso</th><th>Destino Remoto</th><th>Ruta del Binario</th></tr></thead>
+          <thead><tr><th>Process</th><th>Remote Endpoint</th><th>Binary Path</th></tr></thead>
           <tbody>{''.join(est_rows)}</tbody>
         </table>
       </div>
@@ -464,31 +464,31 @@ def generate_dashboard(report_payload: dict[str, Any] | None = None, open_browse
   </div>
 
   <section class="card">
-    <h2>⚙️ Persistencia (Tareas Programadas & Autorun)</h2>
+    <h2>⚙️ Persistence (Scheduled Tasks &amp; Autorun)</h2>
     <div class="toolbar">
-      <input class="search" type="text" placeholder="Filtrar tarea o comando..." oninput="filterTable('tasks-table', this.value)">
+      <input class="search" type="text" placeholder="Filter task or command..." oninput="filterTable('tasks-table', this.value)">
     </div>
     <div class="table-wrap">
       <table id="tasks-table">
-        <thead><tr><th>Nombre / Ámbito</th><th>Estado</th><th>Comando Exacto</th></tr></thead>
+        <thead><tr><th>Name / Scope</th><th>Status</th><th>Exact Command</th></tr></thead>
         <tbody>{''.join(task_rows)}</tbody>
       </table>
     </div>
   </section>
 
   <section class="card">
-    <h2>⌨️ Comandos Rápidos (CMD / PowerShell)</h2>
+    <h2>⌨️ Quick Commands (CMD / PowerShell)</h2>
     <div class="cmd-box">
-      # 1. Escanear y abrir este dashboard automáticamente:<br>
+      # 1. Scan and open this dashboard automatically:<br>
       python sentinel_audit.py --open<br><br>
-      # 2. Aplicar blindaje Blue Team (PowerShell como Administrador):<br>
+      # 2. Apply Blue Team hardening (Administrator PowerShell):<br>
       powershell -ExecutionPolicy Bypass -File .\\harden_windows_blueteam.ps1 -Apply -EnableRansomwareProtection -DisableVBoxBridged<br><br>
-      # 3. Actualizar línea base confiable después de aplicar el blindaje:<br>
+      # 3. Refresh trusted baseline after hardening:<br>
       python sentinel_audit.py --init-baseline --open
     </div>
   </section>
 
-  <footer>PC Sentinel · Generado localmente en <code>local_state/dashboard.html</code> (excluido en .gitignore)</footer>
+  <footer>PC Sentinel · Generated locally at <code>local_state/dashboard.html</code> (excluded via .gitignore)</footer>
 </div>
 
 <script>
