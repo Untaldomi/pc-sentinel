@@ -51,3 +51,20 @@ python sentinel_audit.py --init-baseline
 
 ## Future Roadmap Note (Mobile Migration)
 - **Note only (not implemented yet):** Because `sentinel_audit.py` outputs clean JSON reports and relies on decoupled checks, future automation workflows can migrate to mobile/cloud triggers (e.g., Android/Termux or cloud-hosted webhooks receiving summary alerts) while keeping local Windows telemetry optional.
+
+---
+
+## 💬 Learning in Public & Blue Team Feedback Welcome
+This toolkit is part of my hands-on journey into Windows Blue Team defense and workstation hardening. Before deploying it on your own machine, **review the rules and customize the whitelist/baseline for your own toolset** (start with `-AuditOnly`).
+
+If you are an experienced Blue Team / SecOps practitioner and notice ways to improve detection logic, tighten hardening policies without breaking dev/publishing workflows, or reduce false positives (such as temporary signed/unsigned app updaters), please open an Issue — practical best-practice feedback is genuinely appreciated.
+
+---
+
+## 📺 Built to Protect *Mundo Triste y Loco*
+`pc-sentinel` runs daily to guard the workstation powering the automated multimedia pipeline behind [**Mundo Triste y Loco**](https://github.com/untaldomi/mundo-triste-y-loco-showcase). See the live published results across all four channels:
+
+* **YouTube:** [@MundoTristeyLoco](https://www.youtube.com/@MundoTristeyLoco)
+* **TikTok:** [@mundotristeyloco](https://www.tiktok.com/@mundotristeyloco)
+* **Instagram:** [@mundotristeyloco](https://www.instagram.com/mundotristeyloco)
+* **Facebook:** [Mundo Triste y Loco](https://www.facebook.com/1148021338400401)
