@@ -62,7 +62,7 @@ If you are an experienced Blue Team / SecOps practitioner and notice ways to imp
 ---
 
 ## 📺 Built to Protect *Mundo Triste y Loco*
-`pc-sentinel` runs daily to guard the workstation powering the automated multimedia pipeline behind [**Mundo Triste y Loco**](https://github.com/untaldomi/mundo-triste-y-loco-showcase). See the live published results across all four channels:
+`pc-sentinel` runs daily to guard the workstation powering the automated multimedia pipeline behind [**Mundo Triste y Loco**](https://github.com/untaldomi/mundo-triste-y-loco-showcase) *(Spanish-language visual essays & micro-documentaries)*. See the live published results across all four channels:
 
 * **YouTube:** [@MundoTristeyLoco](https://www.youtube.com/@MundoTristeyLoco)
 * **TikTok:** [@mundotristeyloco](https://www.tiktok.com/@mundotristeyloco)
