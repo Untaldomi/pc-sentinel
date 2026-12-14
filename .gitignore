@@ -1,0 +1,7 @@
+# Private workstation telemetry, baselines, and reports (NEVER commit!)
+local_state/
+*.log
+*.json
+__pycache__/
+*.pyc
+HANDOFF.md
